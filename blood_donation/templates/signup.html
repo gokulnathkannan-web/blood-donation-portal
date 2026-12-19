@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Create Account | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="bd-auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="bd-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <img
+              src="{{ url_for('static', filename='images/logo.svg') }}"
+              alt="Blood Donation Portal Logo"
+              width="58"
+              height="58"
+              class="mb-2"
+            />
+            <h1 class="h3 fw-bold mb-1">Create Donor Account</h1>
+            <p class="text-muted small mb-0">
+              Join the <strong>Blood Donation Portal</strong> to schedule your donation
+            </p>
+          </div>
+
+          <div class="alert alert-light border small text-muted mb-4">
+            <i class="bi bi-shield-lock-fill text-danger me-1"></i>
+            Create a unique password for this portal (do <strong>not</strong> enter your actual Gmail account password), or use Google OAuth below.
+          </div>
+
+          <form id="signupForm" method="post" action="{{ url_for('signup') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="mb-3">
+              <label for="full_name" class="form-label fw-semibold">Full Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="full_name"
+                name="full_name"
+                value="{{ form.full_name or '' }}"
+                placeholder="Enter your full name"
+                minlength="2"
+                maxlength="120"
+                required
+              />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold">Gmail ID / Email Address</label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{ form.email or '' }}"
+                placeholder="yourname@gmail.com"
+                autocomplete="email"
+                required
+              />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">Portal Password</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  name="password"
+                  placeholder="Minimum 8 chars, include letter &amp; number"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  data-toggle-password="password"
+                  aria-label="Show password"
+                >
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback d-block" id="passwordFeedback"></div>
+            </div>
+
+            <div class="mb-4">
+              <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="confirm_password"
+                  name="confirm_password"
+                  placeholder="Re-enter your portal password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  data-toggle-password="confirm_password"
+                  aria-label="Show password"
+                >
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback d-block" id="confirmPasswordFeedback"></div>
+            </div>
+
+            <button type="submit" class="btn btn-bd-primary w-100 py-2 mb-3">
+              <i class="bi bi-person-plus-fill me-1"></i>Create Account
+            </button>
+          </form>
+
+          <a
+            href="{{ url_for('google_login') }}"
+            class="btn btn-outline-dark w-100 py-2 rounded-3 mb-3 d-flex align-items-center justify-content-center gap-2"
+          >
+            <i class="bi bi-google text-danger"></i>
+            <span>Sign up with Google (OAuth)</span>
+          </a>
+
+          <div class="text-center pt-2 border-top">
+            <span class="text-muted small">Already have an account?</span>
+            <a href="{{ url_for('login') }}" class="small fw-bold text-danger text-decoration-none ms-1">
+              Back to Login
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

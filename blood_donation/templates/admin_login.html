@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="bd-auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-5">
+        <div class="bd-card p-4 p-md-5 border-top border-4 border-danger">
+          <div class="text-center mb-4">
+            <div class="bd-stat-icon mx-auto mb-3">
+              <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2">
+              Restricted Access
+            </span>
+            <h1 class="h3 fw-bold mb-1">Admin Panel Login</h1>
+            <p class="text-muted small mb-0">
+              Sign in with your authorized administrator Gmail &amp; portal password to monitor registrations and manage donation dates &amp; venues.
+            </p>
+          </div>
+
+          {% if not admin_configured %}
+          <div class="alert alert-warning small mb-4">
+            <strong>Admin not configured yet:</strong> Set <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> in <code>.env</code> and restart the server.
+          </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('admin_login') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="mb-3">
+              <label for="admin_email" class="form-label fw-semibold">
+                Administrator Gmail / Email
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">
+                  <i class="bi bi-person-badge text-danger"></i>
+                </span>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="admin_email"
+                  name="email"
+                  value="{{ email or '' }}"
+                  placeholder="admin@gmail.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="admin_password" class="form-label fw-semibold">
+                Admin Portal Password
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">
+                  <i class="bi bi-key text-danger"></i>
+                </span>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="admin_password"
+                  name="password"
+                  placeholder="Enter administrator password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  data-toggle-password="admin_password"
+                  aria-label="Show password"
+                >
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                value="1"
+                id="remember_me"
+                name="remember_me"
+              />
+              <label class="form-check-label small" for="remember_me">
+                Keep me signed in on this device
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-bd-primary w-100 py-2 mb-3">
+              <i class="bi bi-shield-check me-1"></i>Access Admin Panel
+            </button>
+          </form>
+
+          <div class="text-center pt-2 border-top">
+            <a href="{{ url_for('login') }}" class="small fw-semibold text-muted text-decoration-none">
+              <i class="bi bi-arrow-left me-1"></i>Back to Donor Login
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-5 py-4">
+  <!-- Admin Header Banner -->
+  <div class="bd-welcome-banner p-4 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div>
+        <span class="badge bg-white text-danger fw-semibold px-3 py-2 rounded-pill mb-2">
+          <i class="bi bi-shield-lock-fill me-1"></i>Administrator Control Center
+        </span>
+        <h1 class="h3 fw-bold mb-1">Blood Donation Monitoring &amp; Drive Scheduler</h1>
+        <p class="mb-0 small opacity-90">
+          Signed in exclusively as <strong>{{ current_user.email }}</strong> &bull; Monitor registered donors and set donation months, dates, and venues.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin_export_csv') }}" class="btn btn-light text-danger fw-semibold rounded-3">
+          <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="bd-card p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bd-stat-icon"><i class="bi bi-people-fill"></i></div>
+          <div>
+            <div class="small text-muted">Total Registrations</div>
+            <div class="h4 fw-bold mb-0">{{ stats.total }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bd-card p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bd-stat-icon" style="background:#dcfce7;color:#166534;"><i class="bi bi-check-circle-fill"></i></div>
+          <div>
+            <div class="small text-muted">Confirmed</div>
+            <div class="h4 fw-bold mb-0">{{ stats.confirmed }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bd-card p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bd-stat-icon" style="background:#fef3c7;color:#92400e;"><i class="bi bi-hourglass-split"></i></div>
+          <div>
+            <div class="small text-muted">Pending Medical Review</div>
+            <div class="h4 fw-bold mb-0">{{ stats.pending }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bd-card p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bd-stat-icon"><i class="bi bi-calendar2-event-fill"></i></div>
+          <div>
+            <div class="small text-muted">Configured Schedules</div>
+            <div class="h4 fw-bold mb-0">{{ schedules|length }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Set Month, Date & Venue -->
+  <div class="bd-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-calendar-plus text-danger me-2"></i>Set Donation Month, Date &amp; Venue
+        </h2>
+        <p class="text-muted small mb-0">
+          The latest active schedule sets the constant appointment date, time, and venue shown to donors (donors can view it but cannot change it).
+        </p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('admin_create_schedule') }}" class="row g-3 align-items-end mb-4 p-3 bg-light rounded-4 border" id="adminScheduleForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="col-sm-6 col-lg-2">
+        <label for="drive_month" class="form-label small fw-semibold">Month <span class="text-danger">*</span></label>
+        <input
+          type="month"
+          class="form-control"
+          id="drive_month"
+          name="drive_month"
+          value="{{ default_month }}"
+          required
+        />
+      </div>
+
+      <div class="col-sm-6 col-lg-2">
+        <label for="drive_date" class="form-label small fw-semibold">Date <span class="text-danger">*</span></label>
+        <input
+          type="date"
+          class="form-control"
+          id="drive_date"
+          name="drive_date"
+          min="{{ min_date }}"
+          required
+        />
+      </div>
+
+      <div class="col-lg-3">
+        <label for="venue_choice" class="form-label small fw-semibold">Venue <span class="text-danger">*</span></label>
+        <select class="form-select" id="venue_choice" name="venue_choice" required>
+          <option value="">-- Select Venue --</option>
+          {% for v in default_venues %}
+          <option value="{{ v }}">{{ v }}</option>
+          {% endfor %}
+          <option value="__custom__">+ Enter Custom Venue...</option>
+        </select>
+        <input
+          type="text"
+          class="form-control mt-2 d-none"
+          id="custom_venue"
+          name="custom_venue"
+          placeholder="Enter custom venue name &amp; address"
+          maxlength="255"
+        />
+      </div>
+
+      <div class="col-6 col-lg-1">
+        <label for="start_time" class="form-label small fw-semibold">Start</label>
+        <input type="time" class="form-control" id="start_time" name="start_time" value="08:00" required />
+      </div>
+
+      <div class="col-6 col-lg-1">
+        <label for="end_time" class="form-label small fw-semibold">End</label>
+        <input type="time" class="form-control" id="end_time" name="end_time" value="18:00" required />
+      </div>
+
+      <div class="col-lg-2">
+        <label for="notes" class="form-label small fw-semibold">Notes (Optional)</label>
+        <input type="text" class="form-control" id="notes" name="notes" placeholder="Camp info / room" maxlength="255" />
+      </div>
+
+      <div class="col-lg-1 d-grid">
+        <button type="submit" class="btn btn-bd-primary px-2">
+          <i class="bi bi-plus-lg me-1"></i>Set
+        </button>
+      </div>
+    </form>
+
+    {% if schedules %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle table-hover mb-0">
+        <thead class="table-light">
+          <tr class="small text-uppercase text-muted">
+            <th>Month</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Time Window</th>
+            <th>Donors Booked</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sch in schedules %}
+          <tr>
+            <td><span class="badge bg-light text-dark border">{{ sch.drive_month }}</span></td>
+            <td class="fw-semibold">{{ sch.drive_date.strftime('%d %b %Y') }}</td>
+            <td>
+              <div>{{ sch.venue_name }}</div>
+              {% if sch.notes %}
+              <small class="text-muted">{{ sch.notes }}</small>
+              {% endif %}
+            </td>
+            <td class="small">{{ sch.start_time.strftime('%I:%M %p') }} &ndash; {{ sch.end_time.strftime('%I:%M %p') }}</td>
+            <td>
+              <span class="badge bg-danger-subtle text-danger rounded-pill px-2">
+                {{ slot_counts.get((sch.drive_date, sch.venue_name), 0) }} booked
+              </span>
+            </td>
+            <td>
+              {% if sch.is_active %}
+              <span class="badge badge-confirmed rounded-pill px-2 py-1">Active</span>
+              {% if active_schedule_id == sch.id %}
+              <span class="badge bg-danger text-white rounded-pill px-2 py-1 ms-1">Live for Donors</span>
+              {% endif %}
+              {% else %}
+              <span class="badge badge-cancelled rounded-pill px-2 py-1">Paused</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{{ url_for('admin_toggle_schedule', schedule_id=sch.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Toggle Active/Paused">
+                  <i class="bi {% if sch.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                </button>
+              </form>
+              <form
+                method="post"
+                action="{{ url_for('admin_delete_schedule', schedule_id=sch.id) }}"
+                class="d-inline"
+                onsubmit="return confirm('Delete schedule for {{ sch.drive_date.strftime('%d %b %Y') }}?');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Schedule">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-light border small text-muted mb-0">
+      <i class="bi bi-info-circle me-1 text-danger"></i>
+      No custom donation drives scheduled yet. Donors currently see the default venues and open dates. Add a Month, Date, and Venue above to restrict bookings to specific camps.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Section 2: Monitor Registered Donor Details -->
+  <div class="bd-card p-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-clipboard2-data text-danger me-2"></i>Registered Donor Details
+        </h2>
+        <p class="text-muted small mb-0">
+          Showing {{ registration_rows|length }} registration(s)
+        </p>
+      </div>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" action="{{ url_for('admin_dashboard') }}" class="row g-2 mb-4 align-items-end">
+      <div class="col-md-3">
+        <label for="search_blood_group" class="form-label small text-muted mb-1">Blood Group</label>
+        <select id="search_blood_group" class="form-select form-select-sm" name="blood_group">
+          <option value="">All Blood Groups</option>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label for="search_name" class="form-label small text-muted mb-1">Name</label>
+        <input
+          type="text"
+          id="search_name"
+          class="form-control form-control-sm"
+          name="name"
+          value="{{ filters.name }}"
+          placeholder="Search by donor name..."
+        />
+      </div>
+      <div class="col-md-2">
+        <label for="search_age" class="form-label small text-muted mb-1">Age</label>
+        <input
+          type="number"
+          id="search_age"
+          class="form-control form-control-sm"
+          name="age"
+          value="{{ filters.age }}"
+          min="18"
+          max="65"
+          placeholder="e.g. 25"
+        />
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-sm btn-bd-primary flex-grow-1">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Reset Search">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+
+    {% if registration_rows %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0 small">
+        <thead class="table-light">
+          <tr class="text-uppercase text-muted">
+            <th>Reg ID</th>
+            <th>Donor &amp; Account</th>
+            <th>Contact &amp; Vitals</th>
+            <th>Aadhar (Masked)</th>
+            <th>Appointment</th>
+            <th>Medical Info</th>
+            <th>Status Control</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in registration_rows %}
+          {% set reg = item.record %}
+          <tr>
+            <td class="fw-bold text-danger text-nowrap">{{ reg.registration_uid }}</td>
+            <td>
+              <div class="fw-semibold">{{ reg.full_name }}</div>
+              <div class="text-muted">{{ item.account_email }}</div>
+            </td>
+            <td class="text-nowrap">
+              <div>
+                <span class="badge bg-danger-subtle text-danger me-1">{{ reg.blood_group }}</span>
+                <i class="bi bi-telephone me-1 text-muted"></i>{{ reg.phone_number }}
+              </div>
+              <div class="text-muted">{{ reg.age }} yrs &bull; {{ reg.weight }} kg &bull; {{ reg.height }} cm</div>
+            </td>
+            <td><code>{{ item.masked_aadhar }}</code></td>
+            <td>
+              <div class="fw-semibold">{{ reg.donation_date.strftime('%d %b %Y') }} &bull; {{ reg.donation_time.strftime('%I:%M %p') }}</div>
+              <div class="text-muted" style="max-width: 220px;">{{ reg.donation_venue }}</div>
+            </td>
+            <td style="max-width: 240px;">
+              <div>Issues: <strong>{{ reg.medical_issues }}</strong></div>
+              {% if reg.medical_details %}
+              <div class="text-muted">{{ reg.medical_details }}</div>
+              {% endif %}
+              {% if reg.additional_medical_info %}
+              <div class="text-muted fst-italic">Note: {{ reg.additional_medical_info }}</div>
+              {% endif %}
+              {% if reg.medical_certificate_path %}
+              <a
+                href="{{ url_for('admin_download_certificate', registration_uid=reg.registration_uid) }}"
+                target="_blank"
+                class="text-danger text-decoration-none fw-semibold"
+              >
+                <i class="bi bi-file-earmark-medical me-1"></i>View Certificate
+              </a>
+              {% endif %}
+            </td>
+            <td style="min-width: 195px;">
+              <form
+                method="post"
+                action="{{ url_for('admin_update_status', registration_uid=reg.registration_uid) }}"
+                class="d-flex gap-1 align-items-center"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <select name="registration_status" class="form-select form-select-sm">
+                  {% for st in statuses %}
+                  <option value="{{ st }}" {% if reg.registration_status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Save Status">
+                  <i class="bi bi-check2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+      No donor registrations match your search criteria.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Section 3: For Blood Panel Account Approvals -->
+  <div class="bd-card p-4 mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-droplet-half text-danger me-2"></i>For Blood Panel Account Approvals
+          {% if pending_for_blood_count %}
+          <span class="badge bg-warning text-dark rounded-pill ms-2">{{ pending_for_blood_count }} Pending</span>
+          {% endif %}
+        </h2>
+        <p class="text-muted small mb-0">
+          Approve or manage accounts requesting access to the For Blood panel (Completed Donor Profiles).
+        </p>
+      </div>
+    </div>
+
+    {% if for_blood_accounts %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0 small">
+        <thead class="table-light">
+          <tr class="text-uppercase text-muted">
+            <th>Name / Organization</th>
+            <th>Email</th>
+            <th>Requested On</th>
+            <th>Approval Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for acc in for_blood_accounts %}
+          <tr>
+            <td class="fw-semibold">{{ acc.full_name }}</td>
+            <td>{{ acc.email }}</td>
+            <td class="text-muted">{{ acc.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>
+              {% if acc.is_approved %}
+              <span class="badge badge-confirmed rounded-pill px-3 py-1">Approved</span>
+              {% else %}
+              <span class="badge badge-pending rounded-pill px-3 py-1">Pending Approval</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if not acc.is_approved %}
+              <form method="post" action="{{ url_for('admin_approve_for_blood_account', user_id=acc.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-success">
+                  <i class="bi bi-check-lg me-1"></i>Approve
+                </button>
+              </form>
+              {% else %}
+              <form method="post" action="{{ url_for('admin_revoke_for_blood_account', user_id=acc.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-warning">
+                  <i class="bi bi-pause-circle me-1"></i>Revoke
+                </button>
+              </form>
+              {% endif %}
+              <form
+                method="post"
+                action="{{ url_for('admin_delete_for_blood_account', user_id=acc.id) }}"
+                class="d-inline"
+                onsubmit="return confirm('Remove For Blood account {{ acc.email }}?');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Account">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-light border small text-muted mb-0">
+      <i class="bi bi-info-circle me-1 text-danger"></i>
+      No For Blood panel accounts have been requested yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Login | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="bd-auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center align-items-stretch g-4">
+      <!-- Left Hero Panel -->
+      <div class="col-lg-5 d-none d-lg-flex">
+        <div class="bd-auth-hero p-4 p-xl-5 d-flex flex-column justify-content-between w-100 shadow">
+          <div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <img
+                src="{{ url_for('static', filename='images/logo.svg') }}"
+                alt="Blood Donation Logo"
+                width="52"
+                height="52"
+                class="rounded-3 bg-white p-1"
+              />
+              <div>
+                <h1 class="h4 fw-bold mb-0">Blood Donation Portal</h1>
+                <small class="opacity-75">Donor Registration &amp; Care System</small>
+              </div>
+            </div>
+
+            <h2 class="h3 fw-bold mb-3">Every drop counts. Become a lifesaver today.</h2>
+            <p class="opacity-75 mb-4">
+              Sign in to manage your blood donation appointments, check eligibility guidelines, and track your donor registrations securely.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <span class="bd-feature-pill"><i class="bi bi-shield-check"></i> Encrypted Aadhar Storage</span>
+              <span class="bd-feature-pill"><i class="bi bi-calendar2-check"></i> Easy Slot Booking</span>
+              <span class="bd-feature-pill"><i class="bi bi-heart-fill"></i> 1 Donation = 3 Lives</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-4 p-2 text-center shadow-sm">
+            <img
+              src="{{ url_for('static', filename='images/hero-donation.svg') }}"
+              alt="Blood Donation Illustration"
+              class="img-fluid rounded-3"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Card -->
+      <div class="col-12 col-md-8 col-lg-5">
+        <div class="bd-card p-4 p-md-5 h-100 d-flex flex-column justify-content-center">
+          <div class="text-center mb-4">
+            <img
+              src="{{ url_for('static', filename='images/logo.svg') }}"
+              alt="Blood Donation Portal Logo"
+              width="58"
+              height="58"
+              class="mb-2 d-lg-none"
+            />
+            <h2 class="h3 fw-bold text-dark mb-1">Welcome Back</h2>
+            <p class="text-muted small mb-0">Sign in to the <strong>Blood Donation Portal</strong></p>
+          </div>
+
+          <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold">
+                Gmail ID / Email Address
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-envelope text-danger"></i></span>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="email"
+                  name="email"
+                  value="{{ email or '' }}"
+                  placeholder="donor@gmail.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock text-danger"></i></span>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your portal password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  data-toggle-password="password"
+                  aria-label="Show password"
+                >
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  value="1"
+                  id="remember_me"
+                  name="remember_me"
+                />
+                <label class="form-check-label small" for="remember_me">
+                  Remember Me
+                </label>
+              </div>
+              <a href="{{ url_for('forgot_password') }}" class="small text-danger fw-semibold text-decoration-none">
+                Forgot Password?
+              </a>
+            </div>
+
+            <button type="submit" class="btn btn-bd-primary w-100 py-2 mb-3">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </button>
+          </form>
+
+          <div class="d-flex align-items-center my-2">
+            <hr class="flex-grow-1" />
+            <span class="px-3 text-muted small">OR</span>
+            <hr class="flex-grow-1" />
+          </div>
+
+          <a
+            href="{{ url_for('google_login') }}"
+            class="btn btn-outline-dark w-100 py-2 rounded-3 mb-2 d-flex align-items-center justify-content-center gap-2"
+          >
+            <i class="bi bi-google text-danger"></i>
+            <span>Continue with Google (OAuth)</span>
+          </a>
+          <p class="text-center text-muted mb-3" style="font-size: 0.75rem;">
+            Uses secure Google OAuth 2.0 &mdash; we never request or store your Gmail password.
+          </p>
+
+          <div class="text-center pt-2 border-top">
+            <span class="text-muted small">New to Blood Donation Portal?</span>
+            <a href="{{ url_for('signup') }}" class="small fw-bold text-danger text-decoration-none ms-1">
+              Create Account
+            </a>
+            <div class="mt-2 d-flex justify-content-center gap-3 flex-wrap">
+              <a href="{{ url_for('for_blood_login') }}" class="text-muted text-decoration-none" style="font-size: 0.8rem;">
+                <i class="bi bi-droplet-half me-1"></i>For Blood Panel Login
+              </a>
+              <a href="{{ url_for('admin_login') }}" class="text-muted text-decoration-none" style="font-size: 0.8rem;">
+                <i class="bi bi-shield-lock me-1"></i>Administrator Panel Login
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

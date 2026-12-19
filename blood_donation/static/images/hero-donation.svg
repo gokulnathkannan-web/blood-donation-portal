@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" width="420" height="260" role="img" aria-label="Blood Donation Illustration">
+  <defs>
+    <linearGradient id="bgCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF2F2"/>
+      <stop offset="100%" stop-color="#FEE2E2"/>
+    </linearGradient>
+    <linearGradient id="redHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="404" height="244" rx="24" fill="url(#bgCard)"/>
+  <circle cx="95" cy="70" r="36" fill="#FECACA" opacity="0.55"/>
+  <circle cx="345" cy="195" r="42" fill="#FECACA" opacity="0.45"/>
+
+  <!-- Pulse Line -->
+  <path d="M30 145 H115 L132 110 L152 178 L170 128 L184 145 H235" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+
+  <!-- Central Blood Bag -->
+  <rect x="172" y="48" width="96" height="130" rx="20" fill="#FFFFFF" stroke="#DC2626" stroke-width="4"/>
+  <rect x="184" y="96" width="72" height="70" rx="12" fill="url(#redHeart)"/>
+  <path d="M214 114 H226 V125 H237 V137 H226 V148 H214 V137 H203 V125 H214 Z" fill="#FFFFFF"/>
+  <rect x="206" y="34" width="28" height="16" rx="6" fill="#DC2626"/>
+  <path d="M220 178 V208 C220 220 232 226 248 226 H286" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Heart & Drop Badges -->
+  <g transform="translate(296, 62)">
+    <circle cx="42" cy="42" r="36" fill="#FFFFFF" stroke="#FECACA" stroke-width="3"/>
+    <path d="M42 61 C42 61 21 48.5 21 35 C21 28.4 26.2 23 32.5 23 C36.7 23 40.3 25.3 42 28.7 C43.7 25.3 47.3 23 51.5 23 C57.8 23 63 28.4 63 35 C63 48.5 42 61 42 61 Z" fill="#DC2626"/>
+  </g>
+
+  <g transform="translate(64, 152)">
+    <rect x="0" y="0" width="84" height="58" rx="14" fill="#FFFFFF" stroke="#FECACA" stroke-width="2.5"/>
+    <text x="42" y="25" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#DC2626">1 Pint</text>
+    <text x="42" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#4B5563">Saves 3 Lives</text>
+  </g>
+</svg>

@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Welcome Hero Banner -->
+  <div class="bd-welcome-banner p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-white text-danger fw-semibold px-3 py-2 rounded-pill mb-3">
+          <i class="bi bi-heart-pulse-fill me-1"></i>Donor Profile Dashboard
+        </span>
+        <h1 class="h2 fw-bold mb-2">Welcome, {{ current_user.full_name }}!</h1>
+        <p class="mb-3 opacity-90">
+          Thank you for being part of our life-saving donor community. Your commitment helps hospitals maintain safe blood supplies every day.
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-3 small mb-4 opacity-90">
+          <span><i class="bi bi-envelope-fill me-1"></i>{{ current_user.email }}</span>
+          <span>
+            <i class="bi bi-calendar-check me-1"></i>Member since {{ current_user.created_at.strftime('%d %b %Y') }}
+          </span>
+        </div>
+        <a href="{{ url_for('register_donation') }}" class="btn btn-light text-danger fw-bold btn-lg px-4 shadow-sm rounded-3">
+          <i class="bi bi-plus-circle-fill me-2"></i>Register for Blood Donation
+        </a>
+      </div>
+      <div class="col-lg-4 text-center">
+        <div class="bg-white rounded-4 p-2 shadow-sm d-inline-block">
+          <img
+            src="{{ url_for('static', filename='images/hero-donation.svg') }}"
+            alt="Blood Donation Illustration"
+            class="img-fluid rounded-3"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin-Configured Constant Appointment Banner -->
+  {% if fixed_schedule %}
+  <div class="bd-card p-4 mb-4 border border-danger-subtle">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1">
+            <i class="bi bi-lock-fill me-1"></i>Fixed Drive Schedule
+          </span>
+          <span class="small text-muted">Set by Administrator</span>
+        </div>
+        <h2 class="h5 fw-bold mb-1">Upcoming Blood Donation Drive</h2>
+        <div class="d-flex flex-wrap gap-3 small text-dark mt-2">
+          <span><i class="bi bi-calendar-event text-danger me-1"></i><strong>Date:</strong> {{ fixed_schedule.date_label }}</span>
+          <span><i class="bi bi-clock text-danger me-1"></i><strong>Time:</strong> {{ fixed_schedule.time_label }}</span>
+          <span><i class="bi bi-geo-alt-fill text-danger me-1"></i><strong>Venue:</strong> {{ fixed_schedule.venue }}</span>
+        </div>
+        {% if fixed_schedule.notes %}
+        <div class="small text-muted mt-1">{{ fixed_schedule.notes }}</div>
+        {% endif %}
+      </div>
+      <a href="{{ url_for('register_donation') }}" class="btn btn-bd-primary text-nowrap">
+        <i class="bi bi-heart-pulse me-1"></i>Register Now
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Profile & Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="bd-card bd-card-hover p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="bd-stat-icon"><i class="bi bi-person-badge"></i></div>
+          <div>
+            <h2 class="h6 fw-bold mb-0">Profile Information</h2>
+            <small class="text-muted">Verified Donor Account</small>
+          </div>
+        </div>
+        <div class="small">
+          <div class="mb-2">
+            <span class="text-muted d-block">Full Name</span>
+            <strong class="text-dark">{{ current_user.full_name }}</strong>
+          </div>
+          <div>
+            <span class="text-muted d-block">Email / Gmail ID</span>
+            <strong class="text-dark text-break">{{ current_user.email }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="bd-card bd-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bd-stat-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+          <div>
+            <h2 class="h6 fw-bold mb-0">Total Registrations</h2>
+            <small class="text-muted">All scheduled &amp; past entries</small>
+          </div>
+        </div>
+        <div class="mt-3">
+          <span class="display-6 fw-bold text-danger">{{ total_count }}</span>
+          <span class="text-muted small ms-2">{{ active_count }} active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="bd-card bd-card-hover p-4 h-100 text-center d-flex flex-column align-items-center justify-content-center">
+        <img
+          src="{{ url_for('static', filename='images/awareness-drop.svg') }}"
+          alt="Blood Donation Awareness Illustration"
+          class="img-fluid mb-2"
+          style="max-height: 115px;"
+        />
+        <p class="small text-muted mb-0">
+          One whole-blood donation can help save up to <strong>3 lives</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blood Donation Awareness Section -->
+  <div class="bd-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-info-circle-fill text-danger me-2"></i>Blood Donation Awareness &amp; Eligibility
+        </h2>
+        <p class="text-muted small mb-0">Key facts and preparation checklist before your donation appointment</p>
+      </div>
+      <a href="{{ url_for('register_donation') }}" class="btn btn-sm btn-bd-outline mt-2 mt-md-0">
+        Book Appointment
+      </a>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="bd-awareness-item">
+          <div class="fw-bold text-danger mb-1"><i class="bi bi-person-check me-1"></i>Basic Eligibility</div>
+          <p class="small text-muted mb-0">
+            Donors should be <strong>18&ndash;65 years</strong> old, weigh at least <strong>45 kg</strong>, and be in good general health.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bd-awareness-item">
+          <div class="fw-bold text-danger mb-1"><i class="bi bi-cup-straw me-1"></i>Stay Hydrated</div>
+          <p class="small text-muted mb-0">
+            Drink plenty of water and eat a nutritious, iron-rich meal 2&ndash;3 hours before donating.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bd-awareness-item">
+          <div class="fw-bold text-danger mb-1"><i class="bi bi-clock-history me-1"></i>Quick Process</div>
+          <p class="small text-muted mb-0">
+            The donation itself takes only 8&ndash;10 minutes, and your body replenishes plasma within 24&ndash;48 hours.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bd-awareness-item">
+          <div class="fw-bold text-danger mb-1"><i class="bi bi-shield-plus me-1"></i>Sterile &amp; Safe</div>
+          <p class="small text-muted mb-0">
+            Every donation uses a brand-new, sterile, single-use needle &amp; collection kit under medical supervision.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Previous Donation Registrations -->
+  <div class="bd-card p-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-journal-medical text-danger me-2"></i>Previous Donation Registrations
+        </h2>
+        <p class="text-muted small mb-0">View receipts, download medical certificates, or reschedule appointments</p>
+      </div>
+      <a href="{{ url_for('register_donation') }}" class="btn btn-sm btn-bd-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Registration
+      </a>
+    </div>
+
+    {% if registration_rows %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0">
+        <thead class="table-light">
+          <tr class="small text-uppercase text-muted">
+            <th>Registration ID</th>
+            <th>Donor Name</th>
+            <th>Date &amp; Time</th>
+            <th>Venue</th>
+            <th>Aadhar (Masked)</th>
+            <th>Medical</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in registration_rows %}
+          {% set reg = item.record %}
+          <tr>
+            <td>
+              <a
+                href="{{ url_for('thank_you', registration_uid=reg.registration_uid) }}"
+                class="fw-bold text-danger text-decoration-none"
+              >
+                {{ reg.registration_uid }}
+              </a>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ reg.full_name }}</div>
+              <small class="text-muted">
+                <span class="badge bg-danger-subtle text-danger me-1">{{ reg.blood_group }}</span>
+                {{ reg.phone_number }} &bull; {{ reg.age }} yrs
+              </small>
+            </td>
+            <td>
+              <div>{{ reg.donation_date.strftime('%d %b %Y') }}</div>
+              <small class="text-muted">{{ reg.donation_time.strftime('%I:%M %p') }}</small>
+            </td>
+            <td style="max-width: 220px;">
+              <span class="small">{{ reg.donation_venue }}</span>
+            </td>
+            <td>
+              <code class="text-dark">{{ item.masked_aadhar }}</code>
+            </td>
+            <td>
+              <span class="small d-block">Issues: <strong>{{ reg.medical_issues }}</strong></span>
+              {% if reg.medical_certificate_path %}
+              <a
+                href="{{ url_for('download_certificate', registration_uid=reg.registration_uid) }}"
+                target="_blank"
+                class="small text-danger text-decoration-none"
+              >
+                <i class="bi bi-file-earmark-medical me-1"></i>View Certificate
+              </a>
+              {% endif %}
+            </td>
+            <td>
+              {% if reg.registration_status == 'Confirmed' %}
+              <span class="badge badge-confirmed rounded-pill px-3 py-2">Confirmed</span>
+              {% elif reg.registration_status == 'Pending Medical Review' %}
+              <span class="badge badge-pending rounded-pill px-3 py-2">Pending Review</span>
+              {% else %}
+              <span class="badge badge-cancelled rounded-pill px-3 py-2">{{ reg.registration_status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a
+                href="{{ url_for('thank_you', registration_uid=reg.registration_uid) }}"
+                class="btn btn-sm btn-outline-secondary"
+                title="View Confirmation"
+              >
+                <i class="bi bi-receipt"></i>
+              </a>
+              {% if reg.registration_status != 'Cancelled' %}
+              <a
+                href="{{ url_for('edit_registration', registration_uid=reg.registration_uid) }}"
+                class="btn btn-sm btn-outline-primary"
+                title="Edit Appointment"
+              >
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form
+                method="post"
+                action="{{ url_for('cancel_registration', registration_uid=reg.registration_uid) }}"
+                class="d-inline"
+                onsubmit="return confirm('Cancel registration {{ reg.registration_uid }}?');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-warning" title="Cancel Registration">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </form>
+              {% endif %}
+              <form
+                method="post"
+                action="{{ url_for('delete_registration', registration_uid=reg.registration_uid) }}"
+                class="d-inline"
+                onsubmit="return confirm('Permanently delete registration {{ reg.registration_uid }}?');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Record">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <div class="bd-stat-icon mx-auto mb-3"><i class="bi bi-droplet"></i></div>
+      <h3 class="h6 fw-bold">No Blood Donation Registrations Yet</h3>
+      <p class="text-muted small mb-3">
+        Ready to make a difference? Schedule your first blood donation appointment in just a few minutes.
+      </p>
+      <a href="{{ url_for('register_donation') }}" class="btn btn-bd-primary">
+        <i class="bi bi-heart-pulse me-1"></i>Register for Blood Donation
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

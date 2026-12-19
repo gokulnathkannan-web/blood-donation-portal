@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="bd-card p-5 text-center">
+        <div class="bd-stat-icon mx-auto mb-3">
+          <i class="bi bi-exclamation-octagon-fill"></i>
+        </div>
+        <span class="badge bg-danger-subtle text-danger fw-semibold px-3 py-2 rounded-pill mb-2">
+          HTTP {{ code }}
+        </span>
+        <h1 class="h4 fw-bold mb-2">{{ title }}</h1>
+        <p class="text-muted small mb-4">{{ message }}</p>
+        <a
+          href="{{ url_for('dashboard') if current_user else url_for('login') }}"
+          class="btn btn-bd-primary px-4"
+        >
+          Return Safely
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

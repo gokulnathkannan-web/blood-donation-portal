@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+{% block title %}Blood Donation Registration | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h3 fw-bold mb-1">Blood Donation Registration</h1>
+          <p class="text-muted small mb-0">Complete all sections below to schedule your blood donation</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-3">
+          <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+      </div>
+
+      <div class="bd-card p-4 p-md-5">
+        <form
+          id="donationForm"
+          data-fixed-schedule="{{ 'true' if availability and availability.has_admin_schedules else 'false' }}"
+          method="post"
+          action="{{ url_for('register_donation') }}"
+          enctype="multipart/form-data"
+          novalidate
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="submission_token" value="{{ submission_token }}" />
+
+          <!-- Section 1: Appointment Details -->
+          <div class="bd-section-title">1. Appointment Details</div>
+          {% if availability and availability.has_admin_schedules and availability.fixed_schedule %}
+          {% set fixed = availability.fixed_schedule %}
+          <div class="alert alert-light border border-danger-subtle rounded-4 p-3 mb-3" id="fixedScheduleNotice">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-lock-fill text-danger mt-1"></i>
+              <div class="small">
+                <div class="fw-bold text-dark">Constant Drive Schedule (Set by Administrator)</div>
+                <div class="text-muted">
+                  The donation date, time, and venue are fixed by the Administrator for the current drive ({{ fixed.month }}) and cannot be changed.
+                  {% if fixed.notes %}
+                  <span class="d-block mt-1"><strong>Drive Note:</strong> {{ fixed.notes }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="donation_date" class="form-label fw-semibold">
+                Donation Date <span class="badge bg-light text-danger border ms-1"><i class="bi bi-lock-fill"></i> Fixed</span>
+              </label>
+              <input
+                type="date"
+                class="form-control bg-light {% if errors.get('donation_date') %}is-invalid{% endif %}"
+                id="donation_date"
+                value="{{ fixed.date }}"
+                disabled
+                aria-readonly="true"
+              />
+              <input type="hidden" name="donation_date" value="{{ fixed.date }}" />
+              <div class="form-text"><i class="bi bi-calendar-event me-1"></i>{{ fixed.date_label }}</div>
+              <div class="invalid-feedback" {% if errors.get('donation_date') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_date', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="donation_time" class="form-label fw-semibold">
+                Donation Time <span class="badge bg-light text-danger border ms-1"><i class="bi bi-lock-fill"></i> Fixed</span>
+              </label>
+              <input
+                type="time"
+                class="form-control bg-light {% if errors.get('donation_time') %}is-invalid{% endif %}"
+                id="donation_time"
+                value="{{ fixed.time }}"
+                disabled
+                aria-readonly="true"
+              />
+              <input type="hidden" name="donation_time" value="{{ fixed.time }}" />
+              <div class="form-text"><i class="bi bi-clock me-1"></i>{{ fixed.time_label }}</div>
+              <div class="invalid-feedback" {% if errors.get('donation_time') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_time', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="donation_venue" class="form-label fw-semibold">
+                Donation Venue <span class="badge bg-light text-danger border ms-1"><i class="bi bi-lock-fill"></i> Fixed</span>
+              </label>
+              <input
+                type="text"
+                class="form-control bg-light {% if errors.get('donation_venue') %}is-invalid{% endif %}"
+                id="donation_venue"
+                value="{{ fixed.venue }}"
+                disabled
+                aria-readonly="true"
+              />
+              <input type="hidden" name="donation_venue" value="{{ fixed.venue }}" />
+              <div class="form-text"><i class="bi bi-geo-alt me-1"></i>Assigned by Admin Panel</div>
+              <div class="invalid-feedback" {% if errors.get('donation_venue') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_venue', '') }}
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="donation_date" class="form-label fw-semibold">
+                Donation Date <span class="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control {% if errors.get('donation_date') %}is-invalid{% endif %}"
+                id="donation_date"
+                name="donation_date"
+                value="{{ form.get('donation_date', '') }}"
+                min="{{ min_date }}"
+                max="{{ max_date }}"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('donation_date') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_date', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="donation_time" class="form-label fw-semibold">
+                Donation Time <span class="text-danger">*</span>
+              </label>
+              <input
+                type="time"
+                class="form-control {% if errors.get('donation_time') %}is-invalid{% endif %}"
+                id="donation_time"
+                name="donation_time"
+                value="{{ form.get('donation_time', '') }}"
+                min="08:00"
+                max="18:00"
+                required
+              />
+              <div class="form-text">Clinic hours: 08:00 AM &ndash; 06:00 PM</div>
+              <div class="invalid-feedback" {% if errors.get('donation_time') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_time', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="donation_venue" class="form-label fw-semibold">
+                Donation Venue <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select {% if errors.get('donation_venue') %}is-invalid{% endif %}"
+                id="donation_venue"
+                name="donation_venue"
+                required
+              >
+                <option value="">-- Select Venue --</option>
+                {% for venue in venues %}
+                <option
+                  value="{{ venue }}"
+                  {% if form.get('donation_venue') == venue %}selected{% endif %}
+                >
+                  {{ venue }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback" {% if errors.get('donation_venue') %}data-server-error="true"{% endif %}>
+                {{ errors.get('donation_venue', '') }}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Section 2: Personal Information -->
+          <div class="bd-section-title">2. Personal Information</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="full_name" class="form-label fw-semibold">
+                Full Name <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}"
+                id="full_name"
+                name="full_name"
+                value="{{ form.get('full_name', '') }}"
+                placeholder="Donor full name"
+                minlength="2"
+                maxlength="120"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('full_name') %}data-server-error="true"{% endif %}>
+                {{ errors.get('full_name', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone_number" class="form-label fw-semibold">
+                Phone Number (10 Digits) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="tel"
+                class="form-control {% if errors.get('phone_number') %}is-invalid{% endif %}"
+                id="phone_number"
+                name="phone_number"
+                value="{{ form.get('phone_number', '') }}"
+                placeholder="e.g. 9876543210"
+                pattern="\d{10}"
+                maxlength="10"
+                inputmode="numeric"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('phone_number') %}data-server-error="true"{% endif %}>
+                {{ errors.get('phone_number', '') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+              <label for="blood_group" class="form-label fw-semibold">
+                Blood Group <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select {% if errors.get('blood_group') %}is-invalid{% endif %}"
+                id="blood_group"
+                name="blood_group"
+                required
+              >
+                <option value="">-- Select --</option>
+                {% for bg in blood_groups %}
+                <option value="{{ bg }}" {% if form.get('blood_group') == bg %}selected{% endif %}>
+                  {{ bg }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback" {% if errors.get('blood_group') %}data-server-error="true"{% endif %}>
+                {{ errors.get('blood_group', '') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+              <label for="age" class="form-label fw-semibold">
+                Age (Years) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                class="form-control {% if errors.get('age') %}is-invalid{% endif %}"
+                id="age"
+                name="age"
+                value="{{ form.get('age', '') }}"
+                placeholder="18 - 65"
+                min="18"
+                max="65"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('age') %}data-server-error="true"{% endif %}>
+                {{ errors.get('age', '') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+              <label for="weight" class="form-label fw-semibold">
+                Weight (kg) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control {% if errors.get('weight') %}is-invalid{% endif %}"
+                id="weight"
+                name="weight"
+                value="{{ form.get('weight', '') }}"
+                placeholder="Min 45 kg"
+                min="45"
+                max="250"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('weight') %}data-server-error="true"{% endif %}>
+                {{ errors.get('weight', '') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+              <label for="height" class="form-label fw-semibold">
+                Height (cm) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control {% if errors.get('height') %}is-invalid{% endif %}"
+                id="height"
+                name="height"
+                value="{{ form.get('height', '') }}"
+                placeholder="e.g. 170"
+                min="100"
+                max="250"
+                required
+              />
+              <div class="invalid-feedback" {% if errors.get('height') %}data-server-error="true"{% endif %}>
+                {{ errors.get('height', '') }}
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="aadhar_number" class="form-label fw-semibold">
+                Aadhar Number (12 Digits) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control {% if errors.get('aadhar_number') %}is-invalid{% endif %}"
+                id="aadhar_number"
+                name="aadhar_number"
+                value="{{ form.get('aadhar_number', '') }}"
+                placeholder="Enter 12-digit Aadhar number"
+                pattern="\d{12}"
+                maxlength="12"
+                inputmode="numeric"
+                autocomplete="off"
+                required
+              />
+              <div class="form-text">
+                <i class="bi bi-lock-fill text-danger me-1"></i>Your Aadhar number is encrypted securely before being stored in our database.
+              </div>
+              <div class="invalid-feedback" {% if errors.get('aadhar_number') %}data-server-error="true"{% endif %}>
+                {{ errors.get('aadhar_number', '') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Medical Information -->
+          <div class="bd-section-title">3. Medical Information</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <label class="form-label fw-semibold d-block">
+                Do you have any medical issues? <span class="text-danger">*</span>
+              </label>
+              <div class="d-flex gap-4">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="medical_issues"
+                    id="medical_issues_no"
+                    value="No"
+                    {% if form.get('medical_issues', 'No') != 'Yes' %}checked{% endif %}
+                  />
+                  <label class="form-check-label" for="medical_issues_no">No</label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="medical_issues"
+                    id="medical_issues_yes"
+                    value="Yes"
+                    {% if form.get('medical_issues') == 'Yes' %}checked{% endif %}
+                  />
+                  <label class="form-check-label" for="medical_issues_yes">Yes</label>
+                </div>
+              </div>
+              {% if errors.get('medical_issues') %}
+              <div class="text-danger small mt-1">{{ errors.get('medical_issues') }}</div>
+              {% endif %}
+            </div>
+
+            <div
+              class="col-12 {% if form.get('medical_issues') != 'Yes' %}d-none{% endif %}"
+              id="medicalDetailsGroup"
+            >
+              <label for="medical_details" class="form-label fw-semibold">
+                Medical Issue Details <span class="text-danger">*</span>
+              </label>
+              <textarea
+                class="form-control {% if errors.get('medical_details') %}is-invalid{% endif %}"
+                id="medical_details"
+                name="medical_details"
+                rows="3"
+                placeholder="Describe any ongoing medical conditions, recent surgeries, or medications..."
+              >{{ form.get('medical_details', '') }}</textarea>
+              <div class="invalid-feedback" {% if errors.get('medical_details') %}data-server-error="true"{% endif %}>
+                {{ errors.get('medical_details', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="medical_certificate" class="form-label fw-semibold">
+                Upload Medical Certificates (PDF / JPG / PNG)
+              </label>
+              <input
+                type="file"
+                class="form-control {% if errors.get('medical_certificate') %}is-invalid{% endif %}"
+                id="medical_certificate"
+                name="medical_certificate"
+                accept=".pdf,.jpg,.jpeg,.png"
+              />
+              <div class="form-text">Optional unless advised. Accepted formats: PDF, JPG, PNG (max 5 MB).</div>
+              <div class="invalid-feedback" {% if errors.get('medical_certificate') %}data-server-error="true"{% endif %}>
+                {{ errors.get('medical_certificate', '') }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="additional_medical_info" class="form-label fw-semibold">
+                Additional Medical Information (Optional)
+              </label>
+              <textarea
+                class="form-control {% if errors.get('additional_medical_info') %}is-invalid{% endif %}"
+                id="additional_medical_info"
+                name="additional_medical_info"
+                rows="2"
+                placeholder="Allergies, medications, or special notes..."
+              >{{ form.get('additional_medical_info', '') }}</textarea>
+              <div class="invalid-feedback" {% if errors.get('additional_medical_info') %}data-server-error="true"{% endif %}>
+                {{ errors.get('additional_medical_info', '') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Medical Eligibility Disclaimer -->
+          <div class="bd-disclaimer-box mb-4">
+            <h2 class="h6 fw-bold text-dark mb-2">
+              <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Medical Eligibility Disclaimer
+            </h2>
+            <p class="small text-muted mb-2">
+              By submitting this registration, you confirm that you meet the minimum eligibility criteria (age 18&ndash;65 years, weight at least 45 kg), have not donated whole blood in the last 90 days, and have accurately disclosed any medical conditions or medications. Final donation clearance is subject to on-site hemoglobin and physician screening at the donation centre.
+            </p>
+            <div class="form-check">
+              <input
+                class="form-check-input {% if errors.get('medical_disclaimer') %}is-invalid{% endif %}"
+                type="checkbox"
+                value="1"
+                id="medical_disclaimer"
+                name="medical_disclaimer"
+                {% if form.get('medical_disclaimer') %}checked{% endif %}
+                required
+              />
+              <label class="form-check-label small fw-semibold" for="medical_disclaimer">
+                I have read and agree to the Medical Eligibility Disclaimer and confirm all details provided are true.
+              </label>
+              <div class="invalid-feedback" {% if errors.get('medical_disclaimer') %}data-server-error="true"{% endif %}>
+                {{ errors.get('medical_disclaimer', '') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary px-4 rounded-3">
+              Cancel
+            </a>
+            <button type="submit" id="submitDonationBtn" class="btn btn-bd-primary px-4">
+              <i class="bi bi-check2-circle me-1"></i>Submit Blood Donation Registration
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Blood Compatibility and Awareness">
+  <rect x="4" y="4" width="212" height="172" rx="18" fill="#FFFFFF" stroke="#FEE2E2" stroke-width="2"/>
+  <path d="M110 26 C110 26 76 66 76 89 C76 107.8 91.2 121 110 121 C128.8 121 144 107.8 144 89 C144 66 110 26 110 26 Z" fill="#DC2626"/>
+  <path d="M105 71 H115 V83 H127 V93 H115 V105 H105 V93 H93 V83 H105 Z" fill="#FFFFFF"/>
+  <rect x="28" y="135" width="164" height="26" rx="13" fill="#FEF2F2"/>
+  <text x="110" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#B91C1C">SAFE • VOLUNTARY • LIFE-SAVING</text>
+</svg>

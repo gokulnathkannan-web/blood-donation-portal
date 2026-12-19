@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Blood Donation Portal Logo">
+  <defs>
+    <linearGradient id="dropGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#FEE2E2"/>
+  <path d="M32 9 C32 9 14 29.5 14 41 C14 50.94 22.06 57 32 57 C41.94 57 50 50.94 50 41 C50 29.5 32 9 32 9 Z" fill="url(#dropGrad)"/>
+  <path d="M29.5 31 H34.5 V37.5 H41 V42.5 H34.5 V49 H29.5 V42.5 H23 V37.5 H29.5 Z" fill="#FFFFFF"/>
+  <circle cx="24" cy="30" r="2.2" fill="#FFFFFF" opacity="0.45"/>
+</svg>

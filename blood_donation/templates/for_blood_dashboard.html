@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}For Blood Panel | Blood Donation Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-5 py-4">
+  <!-- For Blood Header Banner -->
+  <div class="bd-welcome-banner p-4 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div>
+        <span class="badge bg-white text-danger fw-semibold px-3 py-2 rounded-pill mb-2">
+          <i class="bi bi-droplet-fill me-1"></i>For Blood Panel
+        </span>
+        <h1 class="h3 fw-bold mb-1">Completed Donor Profiles Directory</h1>
+        <p class="mb-0 small opacity-90">
+          Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }}) &bull; Showing verified donors with <strong>Completed</strong> donation profiles only.
+        </p>
+      </div>
+      <div class="bg-white text-dark rounded-4 px-4 py-3 shadow-sm text-center">
+        <div class="small text-muted">Completed Profiles</div>
+        <div class="h4 fw-bold text-danger mb-0">{{ completed_total }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registered Donor Details (Completed Profiles Only, Read-Only) -->
+  <div class="bd-card p-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-clipboard2-check text-danger me-2"></i>Registered Donor Details (Completed Profiles)
+        </h2>
+        <p class="text-muted small mb-0">
+          Showing {{ registration_rows|length }} completed profile(s)
+        </p>
+      </div>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" action="{{ url_for('for_blood_dashboard') }}" class="row g-2 mb-4 align-items-end">
+      <div class="col-md-3">
+        <label for="search_blood_group" class="form-label small text-muted mb-1">Blood Group</label>
+        <select id="search_blood_group" class="form-select form-select-sm" name="blood_group">
+          <option value="">All Blood Groups</option>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label for="search_name" class="form-label small text-muted mb-1">Name</label>
+        <input
+          type="text"
+          id="search_name"
+          class="form-control form-control-sm"
+          name="name"
+          value="{{ filters.name }}"
+          placeholder="Search by donor name..."
+        />
+      </div>
+      <div class="col-md-2">
+        <label for="search_age" class="form-label small text-muted mb-1">Age</label>
+        <input
+          type="number"
+          id="search_age"
+          class="form-control form-control-sm"
+          name="age"
+          value="{{ filters.age }}"
+          min="18"
+          max="65"
+          placeholder="e.g. 25"
+        />
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-sm btn-bd-primary flex-grow-1">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+        <a href="{{ url_for('for_blood_dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Reset Search">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+
+    {% if registration_rows %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover mb-0 small">
+        <thead class="table-light">
+          <tr class="text-uppercase text-muted">
+            <th>Reg ID</th>
+            <th>Donor &amp; Account</th>
+            <th>Contact &amp; Vitals</th>
+            <th>Aadhar (Masked)</th>
+            <th>Appointment</th>
+            <th>Medical Info</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in registration_rows %}
+          {% set reg = item.record %}
+          <tr>
+            <td class="fw-bold text-danger text-nowrap">{{ reg.registration_uid }}</td>
+            <td>
+              <div class="fw-semibold">{{ reg.full_name }}</div>
+              <div class="text-muted">{{ item.account_email }}</div>
+            </td>
+            <td class="text-nowrap">
+              <div>
+                <span class="badge bg-danger-subtle text-danger me-1">{{ reg.blood_group }}</span>
+                <i class="bi bi-telephone me-1 text-muted"></i>{{ reg.phone_number }}
+              </div>
+              <div class="text-muted">{{ reg.age }} yrs &bull; {{ reg.weight }} kg &bull; {{ reg.height }} cm</div>
+            </td>
+            <td><code>{{ item.masked_aadhar }}</code></td>
+            <td>
+              <div class="fw-semibold">{{ reg.donation_date.strftime('%d %b %Y') }} &bull; {{ reg.donation_time.strftime('%I:%M %p') }}</div>
+              <div class="text-muted" style="max-width: 220px;">{{ reg.donation_venue }}</div>
+            </td>
+            <td style="max-width: 240px;">
+              <div>Issues: <strong>{{ reg.medical_issues }}</strong></div>
+              {% if reg.medical_details %}
+              <div class="text-muted">{{ reg.medical_details }}</div>
+              {% endif %}
+              {% if reg.additional_medical_info %}
+              <div class="text-muted fst-italic">Note: {{ reg.additional_medical_info }}</div>
+              {% endif %}
+              {% if reg.medical_certificate_path %}
+              <a
+                href="{{ url_for('for_blood_download_certificate', registration_uid=reg.registration_uid) }}"
+                target="_blank"
+                class="text-danger text-decoration-none fw-semibold"
+              >
+                <i class="bi bi-file-earmark-medical me-1"></i>View Certificate
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+      No completed donor profiles match your search criteria.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
