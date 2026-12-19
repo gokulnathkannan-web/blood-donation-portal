@@ -9,3 +9,4 @@ Authlib==1.9.11
 requests==2.34.2
 Werkzeug==3.1.9
 pytest==9.2.0
+gunicorn
